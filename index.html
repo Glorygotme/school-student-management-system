@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>St. Jude Basic School — Administration Portal</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-30 no-print" style="background: rgba(15,23,42,0.45);"></div>
+
+  <div class="app-shell">
+    <!-- =====================================================================
+         FIXED BLUE VERTICAL SIDEBAR
+         ===================================================================== -->
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="brand-icon-box" id="brand-logo-icon"></div>
+          <div class="min-w-0">
+            <h1 id="sidebar-school-name" class="truncate" style="font-size: 0.98rem; font-weight: 700; color: #fff;">St. Jude Basic School</h1>
+            <p style="font-size: 11px; color: #bfdbfe;">Administration Portal</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="mobile-menu-btn" style="color: #bfdbfe;" aria-label="Close sidebar">
+          <span id="close-sidebar-icon"></span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Main Menu</div>
+
+        <!-- 1. Dashboard -->
+        <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-btn active">
+          <span class="flex items-center gap-2-5">
+            <span class="icon-slot" data-icon="dashboard"></span>
+            <span>Dashboard</span>
+          </span>
+        </button>
+
+        <!-- 2. Classes (Expandable Dropdown Submenu) -->
+        <div>
+          <button onclick="toggleClassesSubmenu()" id="nav-classes" class="nav-btn">
+            <span class="flex items-center gap-2-5">
+              <span class="icon-slot" data-icon="classes"></span>
+              <span>Classes</span>
+            </span>
+            <span id="classes-chevron" style="transition: transform 0.2s;"></span>
+          </button>
+          <div id="classes-submenu" class="submenu-wrap"></div>
+        </div>
+
+        <!-- 3. Students -->
+        <button onclick="navigateTo('students')" id="nav-students" class="nav-btn">
+          <span class="flex items-center gap-2-5">
+            <span class="icon-slot" data-icon="students"></span>
+            <span>Students</span>
+          </span>
+          <span id="sidebar-total-badge" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; background: rgba(255,255,255,0.16); color: #fff;">0</span>
+        </button>
+
+        <!-- 4. Register Student -->
+        <button onclick="navigateTo('register')" id="nav-register" class="nav-btn">
+          <span class="flex items-center gap-2-5">
+            <span class="icon-slot" data-icon="register"></span>
+            <span>Register Student</span>
+          </span>
+        </button>
+
+        <div class="nav-section-label" style="margin-top: 1rem;">System</div>
+
+        <!-- 5. Settings -->
+        <button onclick="navigateTo('settings')" id="nav-settings" class="nav-btn">
+          <span class="flex items-center gap-2-5">
+            <span class="icon-slot" data-icon="settings"></span>
+            <span>Settings</span>
+          </span>
+        </button>
+      </nav>
+
+      <!-- 6. Logout & Logged-in Admin Summary -->
+      <div class="sidebar-footer">
+        <div class="admin-card-mini">
+          <div style="width: 34px; height: 34px; border-radius: 9999px; background: #2563eb; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: #fff; flex-shrink: 0;">AD</div>
+          <div class="min-w-0">
+            <p id="sidebar-admin-name" class="truncate" style="font-size: 12px; font-weight: 600; color: #fff;">Head Administrator</p>
+            <p id="sidebar-admin-role" style="font-size: 10px; color: #bfdbfe;">Authorized Staff</p>
+          </div>
+        </div>
+        <button onclick="handleLogout()" class="logout-btn">
+          <span class="icon-slot" data-icon="logout"></span>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         MAIN CONTENT AREA
+         ===================================================================== -->
+    <div class="main-wrapper">
+      <header class="topbar no-print">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="mobile-menu-btn" aria-label="Open menu">
+            <span class="icon-slot" data-icon="menu"></span>
+          </button>
+          <div class="min-w-0">
+            <h2 id="header-page-title" class="page-title truncate">Dashboard</h2>
+            <p id="header-page-subtitle" class="page-subtitle truncate">School Enrollment &amp; Class Overview</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2-5">
+          <div class="term-badge">
+            <span class="dot-live"></span>
+            <span id="header-academic-year">2026 / 2027 Academic Year</span>
+          </div>
+          <button onclick="navigateTo('register')" class="btn btn-primary">
+            <span class="icon-slot" data-icon="plus"></span>
+            <span>Register Student</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content-area"></main>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: VIEW STUDENT FULL PROFILE (Large Photo in Grid Form)
+       ======================================================================= -->
+  <div id="view-student-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeModal('view-student-modal')">
+    <div class="modal-card" style="max-width: 680px;">
+      <div style="background: linear-gradient(90deg, #1d4ed8, #2563eb); padding: 1.25rem 1.5rem; color: #fff; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 id="view-modal-name" style="font-size: 1.15rem; font-weight: 700;">Student Name</h3>
+          <p id="view-modal-class" style="font-size: 0.78rem; color: #dbeafe; margin-top: 2px;">Class 1</p>
+        </div>
+        <button onclick="closeModal('view-student-modal')" style="color: rgba(255,255,255,0.85); padding: 6px; border-radius: 8px;">
+          <span class="icon-slot" data-icon="close"></span>
+        </button>
+      </div>
+      <div id="view-modal-body" style="padding: 1.5rem;"></div>
+      <div style="padding: 0.95rem 1.5rem; background: var(--slate-50); border-top: 1px solid var(--slate-100); display: flex; justify-content: space-between; align-items: center;">
+        <button id="view-modal-edit-btn" class="btn" style="background: var(--brand-50); color: var(--brand-700);">
+          <span class="icon-slot" data-icon="camera"></span>
+          <span>Edit Profile / Photo</span>
+        </button>
+        <button onclick="closeModal('view-student-modal')" class="btn btn-dark">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: EDIT STUDENT DETAILS & OPTIONAL PHOTO
+       ======================================================================= -->
+  <div id="edit-student-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeModal('edit-student-modal')">
+    <div class="modal-card" style="max-width: 640px;">
+      <div style="padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--slate-100); display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--slate-900);">Edit Student Record</h3>
+          <p style="font-size: 0.75rem; color: var(--slate-500);">Update student details, assigned class, or student photograph</p>
+        </div>
+        <button onclick="closeModal('edit-student-modal')" style="color: var(--slate-400); padding: 6px;">
+          <span class="icon-slot" data-icon="close"></span>
+        </button>
+      </div>
+      <form id="edit-student-form" onsubmit="handleUpdateStudent(event)" style="padding: 1.4rem;">
+        <input type="hidden" id="edit-index" />
+        <input type="hidden" id="edit-photo-data" />
+
+        <!-- Photo Section -->
+        <div style="display: flex; align-items: center; gap: 1rem; padding: 0.9rem; border-radius: 14px; background: var(--slate-50); border: 1px solid var(--slate-200); margin-bottom: 1rem;">
+          <div id="edit-photo-preview-box" style="width: 64px; height: 64px; border-radius: 14px; background: #fff; border: 1px solid var(--slate-200); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"></div>
+          <div class="flex-1 min-w-0">
+            <p style="font-size: 0.78rem; font-weight: 700; color: var(--slate-800);">Student Photograph <span style="font-weight: 400; color: var(--slate-400);">(Optional)</span></p>
+            <p style="font-size: 11px; color: var(--slate-500); margin-top: 2px;">Upload or replace the student's passport photo anytime.</p>
+            <div class="flex flex-wrap items-center gap-2" style="margin-top: 0.55rem;">
+              <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+                <span class="icon-slot" data-icon="upload"></span>
+                <span>Choose Photo</span>
+                <input type="file" id="edit-photo-file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event, 'edit')" />
+              </label>
+              <button type="button" id="edit-remove-photo-btn" onclick="clearSelectedPhoto('edit')" class="hidden btn-sm" style="background: var(--rose-50); color: var(--rose-600);">Remove Photo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom: 0.9rem;">
+          <div>
+            <label class="label">First Name *</label>
+            <input type="text" id="edit-firstName" required class="input" />
+          </div>
+          <div>
+            <label class="label">Last Name *</label>
+            <input type="text" id="edit-lastName" required class="input" />
+          </div>
+        </div>
+
+        <div class="form-grid-3" style="margin-bottom: 0.9rem;">
+          <div>
+            <label class="label">Gender *</label>
+            <select id="edit-gender" required class="select">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Date of Birth *</label>
+            <input type="date" id="edit-dob" required onchange="syncAgeFromDob('edit-dob', 'edit-age')" class="input" />
+          </div>
+          <div>
+            <label class="label">Age *</label>
+            <input type="number" id="edit-age" min="3" max="22" required class="input" />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom: 0.9rem;">
+          <div>
+            <label class="label">Assigned Class *</label>
+            <select id="edit-className" required class="select"></select>
+          </div>
+          <div>
+            <label class="label">Parent / Guardian Name *</label>
+            <input type="text" id="edit-parentName" required class="input" />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom: 1.25rem;">
+          <div>
+            <label class="label">Parent / Guardian Phone *</label>
+            <input type="tel" id="edit-parentPhone" required class="input" />
+          </div>
+          <div>
+            <label class="label">Home Address *</label>
+            <input type="text" id="edit-address" required class="input" />
+          </div>
+        </div>
+
+        <div style="padding-top: 0.9rem; border-top: 1px solid var(--slate-100); display: flex; justify-content: flex-end; gap: 0.65rem;">
+          <button type="button" onclick="closeModal('edit-student-modal')" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: PROMOTE STUDENTS TO ANOTHER CLASS
+       ======================================================================= -->
+  <div id="promote-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeModal('promote-modal')">
+    <div class="modal-card" style="max-width: 580px;">
+      <div style="padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--slate-100); display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 id="promote-modal-title" style="font-size: 1.05rem; font-weight: 700; color: var(--slate-900);">Promote Students</h3>
+          <p id="promote-modal-subtitle" style="font-size: 0.75rem; color: var(--slate-500);">Move selected students to their next class level</p>
+        </div>
+        <button onclick="closeModal('promote-modal')" style="color: var(--slate-400); padding: 6px;">
+          <span class="icon-slot" data-icon="close"></span>
+        </button>
+      </div>
+      <form onsubmit="handleConfirmPromotion(event)" style="padding: 1.4rem;">
+        <div class="form-grid-2" style="margin-bottom: 1rem;">
+          <div>
+            <label class="label">Current Class</label>
+            <input type="text" id="promote-from-class" readonly class="input" style="background: var(--slate-50); color: var(--slate-600); font-weight: 600;" />
+          </div>
+          <div>
+            <label class="label">Promote To Class *</label>
+            <select id="promote-to-class" required class="select"></select>
+          </div>
+        </div>
+
+        <label style="display: flex; align-items: center; gap: 0.55rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--brand-50); border: 1px solid var(--brand-100); font-size: 0.78rem; color: var(--brand-900); margin-bottom: 1rem; cursor: pointer;">
+          <input type="checkbox" id="promote-increment-age" checked />
+          <span>Automatically increment promoted students' age by +1 year (New Academic Term)</span>
+        </label>
+
+        <div style="margin-bottom: 1.25rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.45rem;">
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--slate-700);">Select Students to Promote</span>
+            <button type="button" onclick="toggleAllPromoteCheckboxes()" style="font-size: 0.75rem; font-weight: 600; color: var(--brand-600);">Select / Deselect All</button>
+          </div>
+          <div id="promote-students-list" style="max-height: 220px; overflow-y: auto; border: 1px solid var(--slate-200); border-radius: 12px;"></div>
+        </div>
+
+        <div style="padding-top: 0.85rem; border-top: 1px solid var(--slate-100); display: flex; justify-content: flex-end; gap: 0.65rem;">
+          <button type="button" onclick="closeModal('promote-modal')" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn" style="background: var(--emerald-600); color: #fff;">Confirm Promotion</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: INTERACTIVE PRINT ROSTER
+       ======================================================================= -->
+  <div id="print-roster-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('print-roster-modal')">
+    <div class="modal-card" style="max-width: 860px; max-height: 92vh; display: flex; flex-direction: column;">
+      <div class="no-print" style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--slate-200); background: var(--slate-50); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+        <div>
+          <h3 style="font-size: 1rem; font-weight: 700; color: var(--slate-900);">Interactive Class Roster Print Preview</h3>
+          <p style="font-size: 0.75rem; color: var(--slate-500);">Customize columns before printing or saving as PDF</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; color: var(--slate-700); cursor: pointer;">
+            <input type="checkbox" id="print-opt-photos" checked onchange="renderPrintSheetPreview()" />
+            <span>Photos</span>
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; color: var(--slate-700); cursor: pointer;">
+            <input type="checkbox" id="print-opt-guardian" checked onchange="renderPrintSheetPreview()" />
+            <span>Guardian Info</span>
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; color: var(--slate-700); cursor: pointer;">
+            <input type="checkbox" id="print-opt-signature" checked onchange="renderPrintSheetPreview()" />
+            <span>Signature Column</span>
+          </label>
+          <button onclick="window.print()" class="btn btn-primary">
+            <span class="icon-slot" data-icon="print"></span>
+            <span>Print Now</span>
+          </button>
+          <button onclick="closeModal('print-roster-modal')" style="color: var(--slate-500); padding: 6px;">
+            <span class="icon-slot" data-icon="close"></span>
+          </button>
+        </div>
+      </div>
+      <div style="padding: 1.5rem; overflow-y: auto; background: #fff;">
+        <div id="print-sheet-area"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: DELETE CONFIRMATION
+       ======================================================================= -->
+  <div id="confirm-delete-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeModal('confirm-delete-modal')">
+    <div class="modal-card" style="max-width: 400px; padding: 1.5rem;">
+      <h3 id="confirm-title" style="font-size: 1.05rem; font-weight: 700; color: var(--slate-900);">Remove Record?</h3>
+      <p id="confirm-message" style="font-size: 0.85rem; color: var(--slate-600); margin-top: 0.5rem;">Are you sure you want to delete this record?</p>
+      <div style="margin-top: 1.4rem; display: flex; justify-content: flex-end; gap: 0.65rem;">
+        <button onclick="closeModal('confirm-delete-modal')" class="btn btn-secondary">Cancel</button>
+        <button id="confirm-yes-btn" class="btn btn-danger">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       ADMINISTRATOR LOGIN SCREEN (Admin-Only Access)
+       ======================================================================= -->
+  <div id="login-screen" class="login-overlay hidden no-print">
+    <div class="login-card">
+      <div class="flex items-center gap-3" style="margin-bottom: 1.5rem;">
+        <div style="width: 46px; height: 46px; border-radius: 13px; background: var(--brand-600); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(37,99,235,0.28); flex-shrink: 0;" id="login-logo-slot"></div>
+        <div>
+          <h2 id="login-school-heading" style="font-size: 1.2rem; font-weight: 700; color: var(--slate-900);">St. Jude Basic School</h2>
+          <p style="font-size: 0.78rem; color: var(--slate-500);">Administrator Login</p>
+        </div>
+      </div>
+
+      <div id="auth-error-box" class="hidden" style="margin-bottom: 1rem; padding: 0.75rem 0.9rem; border-radius: 11px; background: var(--rose-50); border: 1px solid var(--rose-200); font-size: 0.78rem; font-weight: 600; color: var(--rose-700);"></div>
+
+      <form id="signin-form" onsubmit="handleLogin(event)">
+        <div style="margin-bottom: 1rem;">
+          <label class="label">Username <span style="color: var(--rose-500);">*</span></label>
+          <input type="text" id="login-user" required autocomplete="username" placeholder="Enter administrator username" class="input" />
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label class="label">Password <span style="color: var(--rose-500);">*</span></label>
+          <div class="relative">
+            <input type="password" id="login-pass" required autocomplete="current-password" placeholder="Enter administrator password" class="input" style="padding-right: 2.5rem;" />
+            <button type="button" onclick="togglePasswordVisibility('login-pass', this)" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--slate-400);" aria-label="Toggle password">
+              <span class="icon-slot" data-icon="eye"></span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; margin-bottom: 1.25rem;">
+          <label style="display: inline-flex; align-items: center; gap: 0.45rem; color: var(--slate-600); cursor: pointer;">
+            <input type="checkbox" id="login-remember" />
+            <span>Keep me signed in</span>
+          </label>
+          <span style="font-size: 11px; color: var(--slate-400); font-weight: 600;">Authorized Staff Only</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="padding: 0.72rem 1rem; font-size: 0.9rem;">
+          Login
+        </button>
+
+        <div style="margin-top: 1.15rem; padding-top: 0.85rem; border-top: 1px solid var(--slate-100); display: flex; justify-content: space-between; font-size: 11px; color: var(--slate-400);">
+          <span>Restricted School Portal</span>
+          <span style="color: var(--slate-500); font-weight: 600;">Offline Local Storage</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-box hidden no-print">
+    <span id="toast-icon"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- =======================================================================
+       100% OFFLINE JAVASCRIPT ENGINE
+       Includes:
+       - Inline SVG Icon System (zero external icon fonts needed)
+       - C++ Style Dynamic Array StudentManager (capacity doubling, linear search,
+         left-shift deletion, Bubble Sort, class filtering)
+       - SHA-256 Offline Authentication (with fallback hash if opened via file://)
+       ======================================================================= -->
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/dynamic-array.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/navigation.js"></script>
+  <script src="assets/js/views/dashboard.js"></script>
+  <script src="assets/js/views/classes.js"></script>
+  <script src="assets/js/views/students.js"></script>
+  <script src="assets/js/views/register.js"></script>
+  <script src="assets/js/modals.js"></script>
+  <script src="assets/js/views/settings.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
